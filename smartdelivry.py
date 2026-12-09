@@ -1,129 +1,122 @@
+
 class DeliveryAddress:
-    def __init__(self, city, street, building_number):
+    def __init__(self, city, street, buildingNumber):
         self.city = city
         self.street = street
-        self.building_number = building_number
+        self.buildingNumber = buildingNumber
 
-    def get_full_address(self):
-        return f"{self.building_number} {self.street}, {self.city}"
+    def GetFullAddress(self):
+        return str(self.buildingNumber) + " " + self.street + ", " + self.city
 
 
 class Shipment:
-    def __init__(self, tracking_code, description, weight, delivery_fee, destination):
-        self.__tracking_code = tracking_code
-        self.description = description
-        self.weight = weight
-        self.__delivery_fee = delivery_fee
-        self.destination = destination
+    def __init__(self, trackingCode, description, weight, deliveryFee, destination):
+        self.trackingCode = trackingCode
+        self.Description = description
+        self.Weight = weight
+        self.deliveryFee = deliveryFee
+        self.Destination = destination
 
     @property
-    def tracking_code(self):
-        return self.__tracking_code
+    def TrackingCode(self):
+        return self.trackingCode
 
     @property
-    def description(self):
-        return self.__description
+    def Description(self):
+        return self.description
 
-    @description.setter
-    def description(self, value):
-        if isinstance(value, str) and value.strip():
-            self.__description = value
+    @Description.setter
+    def Description(self, value):
+        self.description = value
 
     @property
-    def weight(self):
-        return self.__weight
+    def Weight(self):
+        return self.weight
 
-    @weight.setter
-    def weight(self, value):
+    @Weight.setter
+    def Weight(self, value):
         if value > 0:
-            self.__weight = value
+            self.weight = value
 
     @property
-    def delivery_fee(self):
-        return self.__delivery_fee
+    def DeliveryFee(self):
+        return self.deliveryFee
 
     @property
-    def estimated_cost(self):
-        return self.delivery_fee + (self.weight * 5)
+    def EstimatedCost(self):
+        return self.DeliveryFee + (self.Weight * 5)
 
-    def update_delivery_fee(self, new_fee):
-        if new_fee > 0:
-            self.__delivery_fee = new_fee
+    def UpdateDeliveryFee(self, newFee):
+        if newFee > 0:
+            self.__deliveryFee = newFee
 
-    def print_shipment(self):
+    def PrintShipment(self):
         print("---Tracking Code:")
-        print(f"{self.tracking_code} Description: {self.description}")
-        print(f"{self.description} Weight: {self.weight} KG")
-        print(f"Delivery Fee: {self.delivery_fee} EGP")
-        print(f"Destination: {self.destination.get_full_address()}")
-        print(f"Estimated Cost: {self.estimated_cost} EGP")
+        print(self.TrackingCode, "Description:")
+        print(self.Description, "Weight:", self.Weight, "KG")
+        print("Delivery Fee:", self.DeliveryFee, "EGP")
+        print("Destination:", self.Destination.GetFullAddress())
+        print("Estimated Cost:", self.EstimatedCost, "EGP")
 
 
 class DeliveryCenter:
     def __init__(self):
         self.__shipments = [None] * 10
-        self.__count = 0
 
     def __getitem__(self, index):
-        if 0 <= index < self.__count:
+        if 0 <= index < 10:
             return self.__shipments[index]
         return None
 
-    def add_shipment(self, shipment):
-        if self.__count < 10:
-            self.__shipments[self.__count] = shipment
-            self.__count += 1
-            return True
+    def AddShipment(self, shipment):
+        for i in range(10):
+            if self.__shipments[i] is None:
+                self.__shipments[i] = shipment
+                return True
         return False
-
-    @property
-    def count(self):
-        return self.__count
 
 
 center = DeliveryCenter()
+
 print("Enter Shipment 1 Data")
 
-tracking_code = input("Tracking Code: ")
+trackingCode = input("Tracking Code: ")
 description = input("Description: ")
 weight = float(input("Weight: "))
-delivery_fee = float(input("Delivery Fee: "))
+deliveryFee = float(input("Delivery Fee: "))
 city = input("City: ")
 street = input("Street: ")
-building_number = int(input("Building Number: "))
+buildingNumber = int(input("Building Number: "))
 
-address = DeliveryAddress(city, street, building_number)
+address = DeliveryAddress(city, street, buildingNumber)
 
-shipment = Shipment( tracking_code, description, weight, delivery_fee, address)
+shipment = Shipment(trackingCode, description, weight, deliveryFee, address)
 
-if center.add_shipment(shipment):
+if center.AddShipment(shipment):
     print("\nShipment added successfully.")
 
-# Print all shipments using the indexer
+print("\n--- All Shipments")
 
-print("--- All Shipments----")
+for i in range(10):
+    if center[i] is not None:
+        center[i].PrintShipment()
 
-for i in range(center.count):
-    center[i].print_shipment()
-
-search_code = input("\nEnter a tracking code to search: ")
+searchCode = input("\nEnter a tracking code to search: ")
 
 found = False
 
-for i in range(center.count):
-    if center[i].tracking_code == search_code:
-        print( f"Shipment found: {center[i].tracking_code} - "  f"{center[i].description}" )
-        found = True
-        break
+for i in range(10):
+    if center[i] is not None:
+        if center[i].TrackingCode == searchCode:
+            print("Shipment found:", center[i].TrackingCode, "-", center[i].Description)
+            found = True
+            break
 
 if not found:
     print("Shipment not found.")
 
-import copy
-address_copy = copy.copy(address)
-
-address_copy.street = "Nile Street"
 
 print("\n--- Address Copy Behavior ---")
 print("Original Address:", address.get_full_address())
 print("Copied Address:", address_copy.get_full_address())
+
