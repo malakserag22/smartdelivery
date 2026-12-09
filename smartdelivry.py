@@ -1,4 +1,3 @@
-
 class DeliveryAddress:
     def __init__(self, city, street, buildingNumber):
         self.city = city
