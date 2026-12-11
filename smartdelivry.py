@@ -83,7 +83,7 @@ class DeliveryCenter:
       return self.Shipment[index]
     return None
   def __setitem__(self,index,value):
-    if 0<= index<len(self._Shipment):
+    if 0<= index<len(self.Shipment):
         self.Shipment[index] = value
   def AddShipment(self,shipment):
         self.Shipment.append(shipment)
