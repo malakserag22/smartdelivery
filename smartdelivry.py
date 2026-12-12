@@ -1,4 +1,3 @@
-#assignment1
 class DeliveryAddress:
     def __init__(self, city, street, buildingNumber):
         self.city = city
@@ -6,7 +5,7 @@ class DeliveryAddress:
         self.buildingNumber = buildingNumber
 
     def GetFullAddress(self):
-        return f"{self.buildingNumber},{self.street},{self.city}"
+        return f"Building{self.buildingNumber},{self.street},{self.city}"
 
 addr1 = DeliveryAddress("Cairo", "El Magd street", 13)
 addr2 = addr1
@@ -18,33 +17,36 @@ print(addr2.GetFullAddress())
 
 class Shipment:
     def __init__(self, trackingCode, description, weight, deliveryFee, destination):
-        self.trackingCode = trackingCode
-        self.Description = description
-        self.Weight = weight
-        self.deliveryFee = deliveryFee
+        self.__trackingCode = trackingCode
+        self.__Description = description
+        self.__weight = weight
+        self.__deliveryFee = deliveryFee
         self.Destination = destination
 
     def get_TrackingCode(self):
-        return self.TrackingCode
+        return self.__trackingCode
 
     def get_Description(self):
-        return self.description
+        return self.__Description
 
     def set_Description(self, value):
-        self.description = value
+        if value and len(value.strip()) > 0:
+            self.__Description = value.strip()
+        else:
+            print('Description cannot be empty')
 
     def get_Weight(self):
-        return self.weight
+        return self.__weight
 
     def setWeight(self, weight):
         while weight <= 0:
             print("Weight cannot be zero or negative!")
             weight = float(input("Enter Weight again: "))
 
-        self.weight = weight
+        self.__weight = weight
 
     def get_DeliveryFee(self):  #can see the balance
-        return self.deliveryFee
+        return self.__deliveryFee
 
     def _set_DeliveryFee(self, value):  # no setter
         if value >= 0:
@@ -59,34 +61,34 @@ class Shipment:
         self.destination = value
 
     def get_EstimatedCost(self):
-        return self.deliveryFee + (self.Weight * 5)
+        return self.__deliveryFee + (self.__weight * 5)
     def UpdateDeliveryFee(self,newFee):
         if newFee > 0:
-            self.deliveryFee = newFee
+            self.__deliveryFee = newFee
         else:
             print("Delivery fee must be greater than zero")
 
     def PrintShipment(self):
-        print("---Tracking Code:")
-        print(self.Description, "Description:")
-        print(self.Weight, "Weight:", self.Weight, "KG")
-        print("Delivery Fee:", self.deliveryFee, "EGP")
-        print("Destination:", self.Destination.GetFullAddress())
-        print("Estimated Cost:",self.get_EstimatedCost(), "EGP")
+        print(f'TrackingCode:{self.__trackingCode}')
+        print(f'Description:{self.__Description}')
+        print(f'Weight:{self.__weight}KG')
+        print(f'DeliveryFee:{self.__deliveryFee}EGP')
+        print(f'Destination:{self.Destination.GetFullAddress()}')
+        print(f'EstimatedCost:{self.get_EstimatedCost()}EGP')
 
 
 class DeliveryCenter:
   def __init__(self):
-    self.Shipment=[]
+    self.__Shipment=[]
   def __getitem__(self,index):
-    if 0<= index <len(self.Shipment):
-      return self.Shipment[index]
+    if 0<= index <len(self.__Shipment):
+      return self.__Shipment[index]
     return None
   def __setitem__(self,index,value):
-    if 0<= index<len(self.Shipment):
-        self.Shipment[index] = value
+    if 0<= index<len(self.__Shipment):
+        self.__Shipment[index] = value
   def AddShipment(self,shipment):
-        self.Shipment.append(shipment)
+        self.__Shipment.append(shipment)
         return True
 
 
@@ -101,8 +103,8 @@ def main():
       city=input('City:')
       street=input('Street:')
       buildingnumber=int(input('Building Number:'))
-      address=DeliveryAddress(city,street,buildingnumber)
-      shipment=Shipment(trackingcode,description,weight,deliveryfee,address)
+      Address=DeliveryAddress(city,street,buildingnumber)
+      shipment=Shipment(trackingcode,description,weight,deliveryfee,Address)
       if center.AddShipment(shipment):
         print('Shipment added successfully.')
    print('---All Shipments')
@@ -114,19 +116,20 @@ def main():
    trackingcode=input('Enter a tracking code to search:')
    found=False
    for i in range(3):
-       if center[i] and center[i].get_TrackingCode == trackingcode:
-          print(f'Shipment found: {trackingcode}-{center[i].Description}')
+       if center[i] and center[i].get_TrackingCode() == trackingcode:
+          print(f'Shipment found: {trackingcode}-{center[i].get_Description()}')
           found=True
           break
        else:
         print("Shipment not found.")
+
 print("--- DeliveryAddress Copy Behavior ---")
 addr1=DeliveryAddress('Cairo','Thakafa',11)
 print('Before:')
 print('addr1:',addr1.GetFullAddress())
 addr1=addr2
 print('addr2:',addr2.GetFullAddress())
-addr2.city='Menoufia'
+addr2.city='Alexandria'
 print('After:')
 print(f'addr1:{addr1.GetFullAddress()}')
 print(f'addr2:{addr2.GetFullAddress()}')
@@ -134,7 +137,7 @@ if __name__ == "__main__":
     main()
 
 
-#assignment2
+
 class Shipment:
     def __init__(self, trackingCode, description, weight, deliveryFee):
         self.trackingCode = trackingCode
@@ -225,13 +228,13 @@ class InternationalShipment(Shipment):
         self.setCustomsFee(customsFee)
 
     def getDestinationCountry(self):
-        return self.destinationCountry
+        return self.__destinationCountry
 
     def setDestinationCountry(self, destinationCountry):
         while destinationCountry.strip() == "":
             print("Destination Country cannot be empty. Enter again:")
             destinationCountry = input("Destination Country: ")
-        self.destinationCountry = destinationCountry
+        self.__destinationCountry = destinationCountry
 
     def getCustomsFee(self):
         return self.customsFee
@@ -257,35 +260,35 @@ class InternationalShipment(Shipment):
 
 class DeliveryCenter:
     def __init__(self):
-        self.shipments = [None] * 20
+        self.__shipments = [None] * 20
 
     def __getitem__(self, index):
         if 0 <= index < 20:
-            return self.shipments[index]
+            return self.__shipments[index]
         return None
 
     def __setitem__(self, index, shipment):
         if 0 <= index < 20:
-            self.shipments[index] = shipment
+            self.__shipments[index] = shipment
 
     def AddShipment(self, shipment):
         for i in range(20):
-            if self.shipments[i] is None:
-                self.shipments[i] = shipment
+            if self.__shipments[i] is None:
+                self.__shipments[i] = shipment
                 print("Shipment Added Successfully.")
                 return True
         return False
 
     def RemoveShipment(self, trackingCode):
         for i in range(20):
-            if self.shipments[i] is not None:
-                if self.shipments[i].getTrackingCode() == trackingCode:
-                    self.shipments[i] = None
+            if self.__shipments[i] is not None:
+                if self.__shipments[i].getTrackingCode() == trackingCode:
+                    self.__shipments[i] = None
                     return True
         return False
 
     def PrintAllShipments(self):
-        for shipment in self.shipments:
+        for shipment in self.__shipments:
             if shipment is not None:
                 if isinstance(shipment, InternationalShipment):
                     print("International Shipment")
@@ -375,8 +378,4 @@ center.PrintAllShipments()
 
 
 
-
-print("\n--- Address Copy Behavior ---")
-print("Original Address:", address.get_full_address())
-print("Copied Address:", address_copy.get_full_address())
 
