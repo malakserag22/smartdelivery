@@ -182,17 +182,16 @@ class Shipment:
         if newFee > 0:
             self.deliveryFee = newFee
 
-    def PrintShipment(self):
+class StandardShipment(Shipment):
+    def __init__(self, trackingCode, description, weight, deliveryFee):
+        super().__init__(trackingCode, description, weight, deliveryFee)
+        
+ def PrintShipment(self):
         print("Tracking Code:", self.getTrackingCode())
         print("Description  :", self.getDescription())
         print("Weight       :", self.getWeight(), "KG")
         print("Delivery Fee :", self.getDeliveryFee(), "EGP")
         print("Estimated Cost:", self.getEstimatedCost(), "EGP")
-
-
-class StandardShipment(Shipment):
-    def __init__(self, trackingCode, description, weight, deliveryFee):
-        super().__init__(trackingCode, description, weight, deliveryFee)
 
 
 class ExpressShipment(Shipment):
